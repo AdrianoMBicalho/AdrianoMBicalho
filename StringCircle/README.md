@@ -1,77 +1,78 @@
-# Batalha das Cordas — gerador de vídeos virais (Reels / TikTok / Shorts)
+# ÚLTIMO FIO — gerador de vídeos de batalha de países (Reels / TikTok / Shorts)
 
-Engenharia reversa de um vídeo do gênero "simulação de física com países"
-(estilo *String Circle / Titanium Royale*) e um gerador próprio, com **mais
-gatilhos de retenção** que o original. Cada `seed` gera uma partida diferente,
-então dá pra produzir vídeos ilimitados.
+Gerador de vídeos verticais 1080x1920 com uma batalha de física entre países.
+Partiu da análise de um vídeo do gênero "simulação de bolinhas com países", mas
+tem **identidade, regras visuais e trilha próprias**. Cada `seed` gera uma
+partida diferente, então dá pra produzir vídeos ilimitados.
 
-## 1. Engenharia reversa do vídeo de referência
+## Regras do jogo (todas visíveis na tela)
 
-| Elemento | Como é no original |
-|---|---|
-| Formato | 720x1280 (9:16), 30 fps, **44 s**, sem cortes de câmera (plano único) |
-| Visual | Fundo azul-marinho quase preto, arena circular com aro branco brilhante (neon), cores saturadas por país |
-| Layout | Título no topo → faixa de evento → arena no centro → placar 2x3 → @ do perfil |
-| Mecânica | 6 bolas (bandeiras) quicando; cada uma presa à borda por **34 cordas** em leque. Bater na parede **ganha +1 corda**; passar pela corda de outro **corta**. 0 cordas = eliminado |
-| Ritmo | 2 eliminações no 1º segundo e meio → 3ª em ~4 s → 4ª em ~13 s → **duelo final de ~28 s** → "UKRAINE WINS! CHAMPION • 1 STRING LEFT" |
-| Áudio | Sem voz e sem música: SFX graves sintéticos em cada impacto, silêncios curtos entre eles, acorde de vitória no final |
-| Texto | Mínimo, em inglês, só faixa de evento ("VIETNAM ELIMINATED", "FINAL DUEL • ITALY VS UKRAINE") |
+1. Cada país é uma esfera com bandeira, presa às paredes de uma **arena hexagonal**
+   por fios de luz que saem de um **anel** em volta dela.
+2. **Bateu na parede → ganha +3 fios** ancorados ali (aparece "+3").
+3. **Encostou no fio de outro país → corta.** Sempre: o teste de corte usa
+   exatamente o que é desenhado, e há uma verificação automática de que nenhum
+   quadro tem bola encostada em fio sem cortar.
+4. 0 fios = eliminado. O último vivo vence.
 
-**Por que funciona:** a pessoa escolhe um país nos primeiros segundos (identidade:
-bandeiras) e fica pra ver se o dela ganha; o placar mostra que *qualquer um pode
-virar*; o final apertado ("1 corda restante") dá recompensa; o loop curto gera
-replay; e o "meu país perdeu / ganhou" gera comentário.
+## Como ele se diferencia do vídeo de referência
 
-**Pontos fracos (onde dá pra ganhar dele):**
-1. Nenhum gancho explícito — o vídeo começa sem dizer o que fazer.
-2. As eliminações acontecem sem pausa: em 1,5 s duas bolas somem e ninguém vê.
-3. Duelo final longo sem eventos visuais → é onde a audiência cai.
-4. Nada pede comentário, nem follow.
-5. Em inglês e sem o Brasil (público BR não se identifica).
+| | Referência | Último Fio |
+|---|---|---|
+| Arena | Círculo com aro branco | Hexágono de vidro com moldura em degradê e pontos de luz nos cantos |
+| Fundo | Azul-marinho chapado | Aurora em movimento que **assume a cor do país líder** + poeira estelar |
+| Fios | Leques retos de cor sólida | Fios de luz em degradê saindo de um anel, âncoras brilhantes na parede |
+| Bolas | Círculos chapados | Esferas com reflexo, brilho e coroa no líder |
+| Placar | Grade 2x3 fixa | **Ranking ao vivo** que reordena sozinho conforme os fios mudam |
+| Abertura | Começa direto | Gancho "QUAL PAÍS SOBREVIVE?" + contagem **3 · 2 · 1 · VALENDO!** com os fios crescendo |
+| Final | Faixa "X WINS" | Tela de campeão com confete, bandeira gigante e CTA de comentário/seguir |
+| Som | SFX secos com silêncios | Trilha contínua (pad + grave + marimba), com reverb, sem agudos |
 
-## 2. O que o gerador faz diferente (retenção)
+## Gatilhos de retenção
 
-| Momento | Gatilho |
-|---|---|
-| 0–2,5 s | **Gancho**: "QUAL PAÍS SOBREVIVE? — COMENTA SEU PALPITE ANTES DO FIM" (obriga a escolher um lado e comentar) + impacto sonoro |
-| Toda eliminação | **Câmera lenta + zoom + tremor + flash + onda de choque**, e um *riser* sonoro que começa **antes** da morte (o áudio antecipa) |
-| Durante a partida | **Coroa no líder** e aviso de **"VIRADA!"** quando a liderança muda; placar treme e fica vermelho ao perder cordas; "+1" ao ganhar corda |
-| Fim do jogo | "**POR UM FIO!**" quando alguém fica com ≤2 cordas; **pressão crescente** (velocidade sobe com o tempo) pro duelo não arrastar |
-| Trilha | Pulso de grave cujo **BPM sobe a cada eliminação** (tensão crescente), notas afinadas na pentatônica (soa "satisfatório") |
-| Final | Tela de campeão + **"VOCÊ ACERTOU? COMENTA AÍ"** + **"SEGUE PRA VER A PRÓXIMA RODADA"** |
-| Partida | **Busca automática de seed**: simula centenas de partidas e escolhe a mais dramática (duração ~40 s, 1ª morte logo após o gancho, viradas, vitória apertada, eliminações espaçadas) |
+- **0–2,6 s:** gancho com pedido de palpite nos comentários e contagem regressiva (antecipação).
+- **Eliminações:** câmera lenta, zoom, tremor, onda hexagonal e um som que cresce **antes** do impacto.
+- **No meio:** avisos de "VIRADA!", "POR UM FIO!" e "DUELO FINAL"; o ranking muda de posição ao vivo.
+- **Tensão crescente:** a velocidade sobe com o tempo e o andamento da trilha acelera a cada eliminação.
+- **Final:** "VOCÊ ACERTOU? COMENTA AÍ" + "Segue pra ver a próxima rodada".
+- **Escolha da partida:** `search.js` simula centenas de seeds e dá nota de drama
+  (duração ~40 s, viradas, duelo longo, eliminações espaçadas).
 
-## 3. Como gerar
+## Som
+
+`audio.py` gera tudo por síntese a partir dos eventos da partida (sem samples, sem direito autoral):
+base de acordes contínua (Lám–Fá–Dó–Sol) que abre conforme a tensão sobe, pulso grave,
+notas de marimba macias nas batidas, "tic" abafado nos cortes, boom grave nas
+eliminações, acorde maior na vitória. Reverb em tudo e filtro passa-baixa no master
+(5,5 kHz): nada estridente.
+
+## Como gerar
 
 Requisitos: Node 18+, Playwright (Chromium), Python 3 com `numpy` e `scipy`, ffmpeg.
 
 ```bash
 cd StringCircle
-node search.js 300                 # ranking das partidas mais dramáticas
-./make.sh                          # escolhe a melhor seed sozinho e renderiza
-./make.sh 229                      # renderiza uma seed específica
-./make.sh 229 config.exemplo.json  # com seus países, @, textos e cores
+node search.js 300                     # ranking das partidas mais dramáticas
+./make.sh                              # escolhe a melhor seed e renderiza
+./make.sh 167                          # renderiza uma seed específica
+./make.sh 167 config.exemplo.json      # com seus países, @, textos e cores
+node snapshot.js 167 out/previa.png    # folha de quadros pra conferir rápido
 ```
 
-Sai em `out/batalha_<seed>.mp4` (1080x1920, 30 fps, H.264 + AAC), pronto pra postar.
+Saída: `out/batalha_<seed>.mp4` (1080x1920, 30 fps, H.264 + AAC).
 
-Personalize em `config.exemplo.json`: `handle`, títulos, gancho, CTA e a lista de
-`teams` (bandeiras disponíveis: `brasil, argentina, portugal, japao, franca,
-italia, alemanha, espanha, mexico, eua, inglaterra, ucrania, colombia, uruguai`).
-Depois de mudar os times, rode `node search.js 300 config.exemplo.json` de novo:
-a física muda e as melhores seeds também.
+No `config.exemplo.json` dá pra mudar `handle`, título, gancho, CTA, os `teams`
+(bandeiras: `brasil, argentina, portugal, japao, franca, italia, alemanha, espanha,
+mexico, eua, inglaterra, ucrania, colombia, uruguai`) e a física (`sides` da arena,
+`strings`, `wallGain`, `speed`). Depois de mudar, rode `search.js` de novo com o
+mesmo config: as melhores seeds mudam.
 
-Arquivos:
-- `engine.js` — física, regras, efeitos e desenho (roda no navegador e no Node)
-- `search.js` — testa seeds e dá nota de "drama"
-- `render.js` — renderiza quadro a quadro no Chromium headless → ffmpeg
-- `audio.py` — sintetiza todos os sons a partir dos eventos (sem samples, sem direito autoral)
-- `make.sh` — pipeline completo
+Arquivos: `engine.js` (regras, física, desenho), `search.js` (nota de drama),
+`render.js` (Chromium headless → ffmpeg), `audio.py` (trilha), `snapshot.js` (prévia), `make.sh`.
 
-## 4. Dicas de postagem
+## Dicas de postagem
 
-- **Série**: "Rodada 1, 2, 3…" com os mesmos países — quem perdeu volta pra "revanche" (gera follow).
-- **Legenda**: pergunta direta — *"Comenta o país ANTES de assistir 👇"*.
-- **Variações de tema**: times de futebol, estados do Brasil, signos, marcas de carro — é só trocar `teams` (para escudos de times, use cores + iniciais; evite logos registrados).
-- **Capa**: o frame do gancho (todas as bandeiras com leques cheios) é o mais colorido.
-- Poste a partida em que **o Brasil perde por 1 corda** também: indignação gera comentário.
+- **Série:** "Rodada 1, 2, 3…" com os mesmos países (quem perde volta pra revanche).
+- **Legenda:** "Comenta o país ANTES de assistir 👇".
+- **Temas:** times, estados, signos, marcas — é só trocar `teams` (sem logos registrados).
+- **Capa:** o quadro da contagem (todos os fios em estrela) é o mais bonito.
