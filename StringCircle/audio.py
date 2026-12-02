@@ -72,6 +72,28 @@ def soft_tick(f):
     return x
 
 
+def string_snap(f):
+    """corte de fio: corda beliscada (Karplus-Strong) + estalo curto e abafado.
+    Soa como uma corda de verdade arrebentando, em registro médio (nada estridente)."""
+    key = ('s', round(f, 2))
+    if key in _cache: return _cache[key]
+    n = int(SR * 0.45); p = max(2, int(round(SR / f)))
+    buf = lp(rng.uniform(-1, 1, p), 2500)  # excitação já filtrada => timbre macio
+    out = np.empty(n); idx = 0
+    for i in range(n):
+        out[i] = buf[idx]
+        nxt = (idx + 1) % p
+        buf[idx] = 0.497 * (buf[idx] + buf[nxt])
+        idx = nxt
+    out = out / (np.abs(out).max() + 1e-9) * adsr(n, 0.001, 0.09)
+    m = int(SR * 0.03)
+    click = lp(rng.uniform(-1, 1, m), 3000) * adsr(m, 0.0005, 0.006)
+    out[:m] += click * 0.7
+    # leve queda de afinação = sensação de "arrebentou"
+    _cache[key] = out
+    return out
+
+
 def kick(f0=90, f1=45, dur=0.45):
     n = int(SR * dur); t = np.arange(n) / SR
     f = f1 + (f0 - f1) * np.exp(-t * 22)
@@ -144,7 +166,7 @@ def main(evp, outp):
     # pad contínuo (troca de acorde a cada 2 s; filtro abre com a tensão)
     t, k = 0.0, 0
     while t < end_t + 0.6:
-        put(pad_chord(PROG[k % 4], 2.6, 0.55, 650 + (nteams - alive_at(t)) * 120), t, 1.0, send=0.5)
+        put(pad_chord(PROG[k % 4], 2.6, 0.3, 650 + (nteams - alive_at(t)) * 120), t, 1.0, send=0.5)
         t += 2.0; k += 1
 
     # pulso grave a partir do VALENDO, acelera com as eliminações
@@ -152,13 +174,13 @@ def main(evp, outp):
     while t < end_t:
         alive = alive_at(t)
         bpm = 92 + (nteams - alive) * 8 + (10 if alive == 2 else 0)
-        put(kick(80, 44, 0.42), t, 0.55, bus=bass)
+        put(kick(80, 44, 0.42), t, 0.4, bus=bass)
         root = PROG[int(t / 2.0) % 4][0] - 12
         n = int(SR * 0.3)
         put(np.sin(2 * np.pi * midi(root) * np.arange(n) / SR) * adsr(n, 0.01, 0.12), t + 30 / bpm, 0.22, bus=bass)
         t += 60 / bpm
 
-    last_wall, last_cut, wall_i = {}, -1, 0
+    last_wall, last_cut, wall_i, cut_i = {}, -1, 0, 0
     for e in ev:
         ty, tt = e['type'], e['t']
         if ty == 'tick':
@@ -175,11 +197,14 @@ def main(evp, outp):
             f = SCALE[3 + (b * 2 + wall_i) % 9]
             put(marimba(f, 0.5, 0.6), tt, 0.13, pan=(b / max(1, nteams - 1)) * 1.2 - 0.6, send=0.45)
         elif ty == 'cut':
-            if tt - last_cut < 0.05: continue
-            last_cut = tt
+            # um "plim" por fio cortado (até 4 por evento), subindo na escala -> soa como um arpejo
             kk = e['k']
-            put(soft_tick(SCALE[min(len(SCALE) - 1, 5 + min(kk, 6))]), tt, min(0.28, 0.1 + 0.03 * kk),
-                pan=float(rng.uniform(-0.4, 0.4)), send=0.3)
+            for j in range(min(kk, 4)):
+                tj = max(tt + j * 0.03, last_cut + 0.03)
+                last_cut = tj
+                cut_i += 1
+                f = SCALE[3 + (cut_i * 3 + j) % 8]  # D3..A4 aprox.
+                put(string_snap(f), tj, 0.85, pan=float(rng.uniform(-0.5, 0.5)), send=0.25)
         elif ty == 'elim':
             put(swell(0.7), tt - 0.7, 0.18, send=0.5)
             put(kick(120, 30, 1.6), tt, 1.0, bus=bass)
@@ -203,7 +228,7 @@ def main(evp, outp):
 
     irL, irR = reverb_ir()
     rv = np.stack([fftconvolve(wet[:, 0], irL)[:N], fftconvolve(wet[:, 1], irR)[:N]], 1)
-    mixd = dry + rv * 0.9 + lp(bass, 220)[:, None] * 0.9
+    mixd = dry + rv * 0.7 + lp(bass, 220)[:, None] * 0.8
     mixd = np.stack([lp(mixd[:, 0], 5500), lp(mixd[:, 1], 5500)], 1)  # corta o que é estridente
     mixd = np.tanh(mixd * 1.1) / np.tanh(1.1)
     fade = int(0.6 * SR); mixd[-fade:] *= np.linspace(1, 0, fade)[:, None]
