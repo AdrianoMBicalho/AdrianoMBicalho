@@ -1,0 +1,19 @@
+{
+  "handle": "@seuperfil",
+  "title": "BATALHA DAS CORDAS",
+  "subtitle": "6 PAÍSES • SÓ UM SOBREVIVE",
+  "hook": "QUAL PAÍS SOBREVIVE?",
+  "hookSub": "COMENTA SEU PALPITE ANTES DO FIM",
+  "cta": "SEGUE PRA VER A PRÓXIMA RODADA",
+  "teams": [
+    { "name": "BRASIL",    "flag": "brasil",    "color": "#ffd60a" },
+    { "name": "ARGENTINA", "flag": "argentina", "color": "#3fc8ff" },
+    { "name": "PORTUGAL",  "flag": "portugal",  "color": "#22e38a" },
+    { "name": "JAPÃO",     "flag": "japao",     "color": "#ff4d8d" },
+    { "name": "FRANÇA",    "flag": "franca",    "color": "#8b7bff" },
+    { "name": "EUA",       "flag": "eua",       "color": "#ff8a1f" }
+  ],
+  "strings": 34,
+  "speed": 620,
+  "cutCooldown": 0.3
+}
