@@ -153,7 +153,7 @@
         subtitle: '6 países  ·  1 sobrevivente',
         hook: 'QUAL PAÍS SOBREVIVE?',
         hookSub: 'Comenta seu palpite antes do fim',
-        handle: '@seuperfil',
+        handle: '@animacao.2d',
         cta: 'Segue pra ver a próxima rodada',
         endHold: 3.4,
         countdown: 2.6,       // segundos parados no início (gancho + 3,2,1)
