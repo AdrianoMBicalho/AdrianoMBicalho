@@ -146,7 +146,7 @@
         startR: 0.6,          // posição inicial (fração do apótema)
         aim: 1.6,             // variação da direção inicial
         ballR: 20,
-        ring: 56,             // raio do anel de onde os fios saem (dentro dele não há fio)
+        ring: 21,             // os fios saem da borda da bandeira
         speed: 420,           // px/s
         pressure: 0.015,      // +1,5% de velocidade por segundo depois de 15s
         title: 'ÚLTIMO FIO',
@@ -474,11 +474,6 @@
           lg.addColorStop(0, rgba(mix(b.color, '#ffffff', 0.4), 0.95)); lg.addColorStop(1, rgba(b.color, 0.5));
           ctx.strokeStyle = lg; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[2], q[3]); ctx.stroke();
         }
-        // anel de onde os fios saem
-        ctx.globalAlpha = 0.35; ctx.strokeStyle = b.color; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(b.x, b.y, R0, 0, TAU); ctx.stroke();
-        ctx.globalAlpha = 0.06; ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(b.x, b.y, R0, 0, TAU); ctx.fill();
-        ctx.globalAlpha = 1;
       }
       // pedaços cortados recolhendo (um para a parede, outro para a bola)
       for (const gh of this.ghosts) {
@@ -522,20 +517,13 @@
       for (const v of this.arena.verts) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(v.x, v.y, 6, 0, TAU); ctx.fill(); }
       ctx.restore();
 
-      // bolas (esferas com brilho)
+      // bolas: só a bandeira (sem aura, brilho ou anel)
       for (const b of this.balls) {
         if (!b.alive) continue;
         const rr = b.r * (1 + b.hit * 0.14);
-        ctx.save();
-        ctx.shadowColor = b.lost > 0.3 ? '#ff4060' : b.color; ctx.shadowBlur = 34;
-        ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(b.x, b.y, rr + 4, 0, TAU); ctx.fill();
-        ctx.restore();
         ctx.save(); ctx.translate(b.x, b.y);
         ctx.beginPath(); ctx.arc(0, 0, rr, 0, TAU); ctx.clip();
         FLAGS[b.tm.flag](ctx, rr);
-        const sh = ctx.createRadialGradient(-rr * 0.35, -rr * 0.45, 1, 0, 0, rr * 1.1);
-        sh.addColorStop(0, 'rgba(255,255,255,0.55)'); sh.addColorStop(0.35, 'rgba(255,255,255,0.05)'); sh.addColorStop(1, 'rgba(0,0,0,0.45)');
-        ctx.fillStyle = sh; ctx.fillRect(-rr, -rr, 2 * rr, 2 * rr);
         ctx.restore();
         if (b.i === this.leader && this.alive > 1) this.crown(ctx, b.x, b.y - rr - 16, 1);
         if (b.gain > 0.25) { ctx.globalAlpha = b.gain; ctx.fillStyle = '#fff'; ctx.font = '800 24px Inter'; ctx.textAlign = 'center'; ctx.fillText('+' + this.o.wallGain, b.x + 30, b.y - 22 - (1 - b.gain) * 30); ctx.globalAlpha = 1; }
